@@ -1,0 +1,314 @@
+openapi: 3.0.3
+info:
+  title: Gemini UI Backend API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3001
+security:
+  - sessionCookie: []
+paths:
+  /auth/google/start:
+    get:
+      summary: Start Google OAuth2 sign-in
+      security: []
+      responses:
+        "302":
+          description: Redirect to Google OAuth2 consent
+        "200":
+          description: Sign-in URL (if not redirecting)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+  /auth/google/callback:
+    get:
+      summary: OAuth2 callback
+      security: []
+      responses:
+        "302":
+          description: Redirect to app after sign-in
+        "401":
+          description: Invalid OAuth2 response
+  /auth/logout:
+    post:
+      summary: Sign out current user
+      responses:
+        "204":
+          description: Signed out
+  /me:
+    get:
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+  /conversations:
+    get:
+      summary: List conversations
+      responses:
+        "200":
+          description: Conversation list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+              required:
+                - title
+      responses:
+        "201":
+          description: Conversation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+  /conversations/{conversationId}:
+    get:
+      summary: Get a conversation and messages
+      parameters:
+        - in: path
+          name: conversationId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Conversation detail
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversation:
+                    $ref: "#/components/schemas/Conversation"
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Message"
+    delete:
+      summary: Delete a conversation
+      parameters:
+        - in: path
+          name: conversationId
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+  /conversations/{conversationId}/messages:
+    post:
+      summary: Send a message and receive a response
+      parameters:
+        - in: path
+          name: conversationId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+              required:
+                - content
+      responses:
+        "200":
+          description: Message exchange
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userMessage:
+                    $ref: "#/components/schemas/Message"
+                  modelMessage:
+                    $ref: "#/components/schemas/Message"
+  /presentations:
+    get:
+      summary: List presentations
+      responses:
+        "200":
+          description: Presentation list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Presentation"
+    post:
+      summary: Generate a presentation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                prompt:
+                  type: string
+                templateId:
+                  type: string
+              required:
+                - prompt
+                - templateId
+      responses:
+        "201":
+          description: Presentation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Presentation"
+  /presentations/upload:
+    post:
+      summary: Upload an existing presentation file
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+                - file
+      responses:
+        "201":
+          description: Uploaded presentation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Presentation"
+  /presentations/{presentationId}:
+    get:
+      summary: Get a presentation
+      parameters:
+        - in: path
+          name: presentationId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Presentation detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Presentation"
+    delete:
+      summary: Delete a presentation
+      parameters:
+        - in: path
+          name: presentationId
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sid
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+      required:
+        - id
+        - email
+        - displayName
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+        role:
+          type: string
+          enum: [user, model]
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - role
+        - content
+        - createdAt
+    Presentation:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        templateId:
+          type: string
+        contentHtml:
+          type: string
+        source:
+          type: string
+          enum: [generated, uploaded]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - templateId
+        - contentHtml
+        - source
+        - createdAt

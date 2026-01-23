@@ -1,23 +1,17 @@
 {
-  "name": "gemini-ui-clone",
+  "name": "gemini-ui-root",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "version": "0.1.0",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "lucide-react": "^0.562.0",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "@google/genai": "^1.34.0"
-  },
-  "devDependencies": {
-    "@types/node": "^22.14.0",
-    "@vitejs/plugin-react": "^5.0.0",
-    "typescript": "~5.8.2",
-    "vite": "^6.2.0"
+    "dev:front": "npm run dev --prefix front",
+    "dev:backend": "npm run dev --prefix backend",
+    "build:front": "npm run build --prefix front",
+    "build:backend": "npm run build --prefix backend",
+    "dev:start": "bash ./scripts/dev-start.sh",
+    "dev:stop": "bash ./scripts/dev-stop.sh",
+    "dev:logs": "bash ./scripts/dev-logs.sh",
+    "build:loop": "bash ./scripts/build-loop.sh",
+    "mysql:start": "bash ./scripts/mysql-start.sh",
+    "mysql:stop": "bash ./scripts/mysql-stop.sh"
   }
 }

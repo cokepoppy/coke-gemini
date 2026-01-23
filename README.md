@@ -13,8 +13,42 @@ View your app in AI Studio: https://ai.studio/apps/drive/19MJS8gcdH9lTCnVb-apNqq
 **Prerequisites:**  Node.js
 
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. Install frontend dependencies:
+   `cd front && npm install`
+2. Install backend dependencies:
+   `cd backend && npm install`
+3. Set environment variables:
+   - Frontend: `front/.env.local` with `VITE_API_BASE_URL` (defaults to `http://localhost:3001`)
+   - Backend: `backend/.env` with `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+     `GOOGLE_REDIRECT_URL`, `SESSION_SECRET`, `DATABASE_URL`, `GEMINI_API_KEY`
+4. Start the frontend:
+   `npm run dev --prefix front`
+5. Start the backend:
+   `npm run dev --prefix backend`
+
+## One-Click Dev Start
+
+Use the script to install dependencies, free ports, and start both services with logs:
+
+```bash
+npm run dev:start
+```
+
+Logs are written to `logs/front.log` and `logs/backend.log`. To stop services:
+
+```bash
+npm run dev:stop
+```
+
+## Google OAuth2 Setup
+
+1. Go to Google Cloud Console → APIs & Services → Credentials.
+2. Create an OAuth 2.0 Client ID (Web application).
+3. Add Authorized redirect URI:
+   - `http://localhost:3001/auth/google/callback`
+4. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URL` in `backend/.env`.
+
+## Gemini API Key Setup
+
+1. Go to Google AI Studio and create an API key.
+2. Set `GEMINI_API_KEY` in `backend/.env`.
