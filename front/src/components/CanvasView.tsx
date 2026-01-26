@@ -24,6 +24,7 @@ import {
   Cloud,
   Plus,
   LogOut,
+  User,
   Loader2,
   RefreshCw,
   Download,
@@ -36,6 +37,7 @@ interface CanvasViewProps {
   toggleSidebar: () => void;
   isSidebarOpen: boolean;
   onLogout: () => void;
+  onNavigatePoints: () => void;
   initialData?: CanvasInitData;
   user: UserProfile;
 }
@@ -48,13 +50,21 @@ interface PPTHistoryItem {
   createdAt: string;
 }
 
-export const CanvasView: React.FC<CanvasViewProps> = ({ toggleSidebar, isSidebarOpen, onLogout, initialData }) => {
+export const CanvasView: React.FC<CanvasViewProps> = ({
+  toggleSidebar,
+  isSidebarOpen,
+  onLogout,
+  onNavigatePoints,
+  initialData,
+  user,
+}) => {
   // ... (State definitions remain the same)
   const [activeTab, setActiveTab] = useState<'code' | 'preview'>('preview');
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isRegeneratingSlide, setIsRegeneratingSlide] = useState(false);
   const [codeContent, setCodeContent] = useState<string>('');
+  const [pointsError, setPointsError] = useState<string | null>(null);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [totalSlides, setTotalSlides] = useState(0);
   
@@ -166,6 +176,7 @@ export const CanvasView: React.FC<CanvasViewProps> = ({ toggleSidebar, isSidebar
         if (initialData?.type === 'ppt' && initialData.prompt) {
             setIsGenerating(true);
             try {
+                setPointsError(null);
                 const data = await apiFetch('/presentations', {
                     method: 'POST',
                     body: JSON.stringify({
@@ -181,8 +192,15 @@ export const CanvasView: React.FC<CanvasViewProps> = ({ toggleSidebar, isSidebar
                 loadHistory();
 
             } catch (error) {
-                console.error("Generation error:", error);
-                setCodeContent(`<div class="flex items-center justify-center h-screen text-red-500">生成失败，请稍后再试。</div>`);
+                const status = (error as Error & { status?: number }).status;
+                if (status === 402) {
+                    setPointsError('点数不足，请先购买点数。');
+                    setCodeContent(`<div class="flex items-center justify-center h-screen text-red-500">点数不足，请先购买点数。</div>`);
+                } else {
+                    console.error("Generation error:", error);
+                    setPointsError('生成失败，请稍后再试。');
+                    setCodeContent(`<div class="flex items-center justify-center h-screen text-red-500">生成失败，请稍后再试。</div>`);
+                }
             } finally {
                 setIsGenerating(false);
             }
@@ -455,6 +473,7 @@ export const CanvasView: React.FC<CanvasViewProps> = ({ toggleSidebar, isSidebar
     setShowRegeneratePopover(false); 
     
     try {
+        setPointsError(null);
         const prompt = regeneratePrompt.trim() || docTitle;
         const data = await apiFetch('/presentations', {
             method: 'POST',
@@ -469,7 +488,13 @@ export const CanvasView: React.FC<CanvasViewProps> = ({ toggleSidebar, isSidebar
         setCurrentSlide(1);
         setRegeneratePrompt('');
     } catch (e) {
-        console.error("Failed to regenerate slide", e);
+        const status = (e as Error & { status?: number }).status;
+        if (status === 402) {
+            setPointsError('点数不足，请先购买点数。');
+        } else {
+            console.error("Failed to regenerate slide", e);
+            setPointsError('生成失败，请稍后再试。');
+        }
     } finally {
         setIsRegeneratingSlide(false);
     }
@@ -529,7 +554,7 @@ export const CanvasView: React.FC<CanvasViewProps> = ({ toggleSidebar, isSidebar
                     onClick={() => setShowUserMenu(!showUserMenu)}
                     className="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold hover:ring-4 ring-[#f0f4f9] transition-all"
                  >
-                    可乐
+                    {user.displayName}
                  </button>
 
                  {/* User Menu Dropdown */}
@@ -538,11 +563,11 @@ export const CanvasView: React.FC<CanvasViewProps> = ({ toggleSidebar, isSidebar
                         <div className="p-4 flex flex-col items-center">
                             <div className="relative mb-2">
                                 <div className="w-16 h-16 rounded-full bg-[#1a73e8] text-white flex items-center justify-center text-2xl relative z-10">
-                                    可乐
+                                    {user.displayName}
                                 </div>
                             </div>
-                            <div className="font-medium text-[16px]">可乐</div>
-                            <div className="text-[14px] text-[#444746]">user@example.com</div>
+                            <div className="font-medium text-[16px]">{user.displayName}</div>
+                            <div className="text-[14px] text-[#444746]">{user.email}</div>
                             <button className="mt-4 border border-[#747775] text-[#1f1f1f] px-6 py-2 rounded-full text-[14px] font-medium hover:bg-[#dde3ea] transition-colors bg-transparent">
                                 Manage your Google Account
                             </button>
@@ -558,6 +583,16 @@ export const CanvasView: React.FC<CanvasViewProps> = ({ toggleSidebar, isSidebar
                                 <LogOut className="w-5 h-5 mr-4 text-[#444746] group-hover:text-[#1f1f1f]" />
                                 <span className="flex-1 text-[14px] text-[#1f1f1f]">Sign out</span>
                             </button>
+                            <button 
+                                onClick={() => {
+                                    setShowUserMenu(false);
+                                    onNavigatePoints();
+                                }}
+                                className="w-full flex items-center px-4 py-3 hover:bg-[#f0f4f9] rounded-[24px] text-left transition-colors group"
+                            >
+                                <User className="w-5 h-5 mr-4 text-[#444746] group-hover:text-[#1f1f1f]" />
+                                <span className="flex-1 text-[14px] text-[#1f1f1f]">点数与购买</span>
+                            </button>
                             <div className="flex justify-center space-x-2 py-3">
                                 <a href="#" className="text-[11px] text-[#444746] hover:bg-[#f0f4f9] px-2 py-1 rounded">Privacy Policy</a>
                                 <span className="text-[11px] text-[#444746] py-1">•</span>
@@ -569,6 +604,12 @@ export const CanvasView: React.FC<CanvasViewProps> = ({ toggleSidebar, isSidebar
              </div>
           </div>
        </div>
+
+       {pointsError && (
+         <div className="absolute top-20 right-6 rounded-full bg-[#fce8e6] px-4 py-2 text-xs text-[#d93025] z-20 shadow-sm">
+           {pointsError}
+         </div>
+       )}
 
        {/* Split View Content */}
        <div className="flex-1 flex pt-16 h-full overflow-hidden">

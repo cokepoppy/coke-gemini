@@ -6,6 +6,7 @@ import {
   createPresentation,
   deletePresentation,
   getPresentation,
+  createGeneratedPresentation,
 } from '../services/presentations.js';
 import { generatePresentationHtml } from '../services/generation.js';
 
@@ -35,12 +36,12 @@ presentationsRouter.post('/', async (req: AuthedRequest, res, next) => {
     }
 
     const contentHtml = await generatePresentationHtml(prompt, templateId);
-    const presentation = await createPresentation({
+    const presentation = await createGeneratedPresentation({
       userId: req.user!.id,
       title: title || prompt,
       templateId,
       contentHtml,
-      source: 'generated',
+      promptSummary: prompt.slice(0, 120),
     });
     res.status(201).json(presentation);
   } catch (error) {

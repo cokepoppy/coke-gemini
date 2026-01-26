@@ -3,6 +3,7 @@ import { Sidebar } from './components/Sidebar';
 import { HomeView } from './components/HomeView';
 import { CanvasView } from './components/CanvasView';
 import { LoginView } from './components/LoginView';
+import { PointsView } from './components/PointsView';
 import { ViewState, CanvasInitData, UserProfile } from '../../shared/types';
 import { Menu } from 'lucide-react';
 import { apiFetch, getApiBaseUrl } from './services/api';
@@ -40,8 +41,8 @@ export default function App() {
   };
 
   const handleNavigateToCanvas = (data?: CanvasInitData) => {
-      setCanvasData(data);
-      setCurrentView('canvas');
+    setCanvasData(data);
+    setCurrentView('canvas');
   };
 
   if (isAuthLoading) {
@@ -96,21 +97,25 @@ export default function App() {
 
         {/* Dynamic View Render */}
         {currentView === 'home' ? (
-           <HomeView 
-             toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} 
-             isSidebarOpen={isSidebarOpen}
-             onNavigate={handleNavigateToCanvas}
-             onLogout={handleLogout}
-             user={user}
-           />
+          <HomeView
+            toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+            isSidebarOpen={isSidebarOpen}
+            onNavigate={handleNavigateToCanvas}
+            onNavigatePoints={() => setCurrentView('points')}
+            onLogout={handleLogout}
+            user={user}
+          />
+        ) : currentView === 'canvas' ? (
+          <CanvasView
+            toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+            isSidebarOpen={isSidebarOpen}
+            onLogout={handleLogout}
+            onNavigatePoints={() => setCurrentView('points')}
+            user={user}
+            initialData={canvasData}
+          />
         ) : (
-           <CanvasView 
-             toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
-             isSidebarOpen={isSidebarOpen}
-             onLogout={handleLogout}
-             user={user}
-             initialData={canvasData}
-           />
+          <PointsView />
         )}
       </div>
     </div>

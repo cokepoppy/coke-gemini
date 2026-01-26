@@ -9,6 +9,7 @@ import { errorHandler } from './middleware/error-handler.js';
 import { authRouter } from './api/auth.js';
 import { conversationsRouter } from './api/conversations.js';
 import { presentationsRouter } from './api/presentations.js';
+import { pointsRouter } from './api/points.js';
 import { configurePassport } from './services/auth.js';
 import { ensureSchema } from './models/schema.js';
 import { requireAuth, AuthedRequest } from './middleware/require-auth.js';
@@ -25,6 +26,7 @@ app.use(cors({
   origin: env.frontendOrigin,
   credentials: true,
 }));
+app.use('/points/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json({ limit: '2mb' }));
 app.use(requestLogger);
 app.use(session({
@@ -51,6 +53,7 @@ app.get('/me', requireAuth, (req: AuthedRequest, res) => {
 });
 app.use('/conversations', conversationsRouter);
 app.use('/presentations', presentationsRouter);
+app.use('/points', pointsRouter);
 
 app.use(errorHandler);
 
