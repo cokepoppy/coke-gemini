@@ -2,6 +2,20 @@
 <img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 </div>
 
+## Screenshots
+
+### Points & Payments
+
+![Points view 1](images/readme/point1.png)
+![Points view 2](images/readme/point2.png)
+![Points view 3](images/readme/point3.png)
+
+### PPT Flow
+
+![PPT flow 1](images/readme/ppt1.png)
+![PPT flow 2](images/readme/ppt2.png)
+![PPT flow 3](images/readme/ppt3.png)
+
 # Run and deploy your AI Studio app
 
 This contains everything you need to run your app locally.
@@ -59,17 +73,3 @@ npm run dev:stop
 1. Create a Stripe account and obtain test keys.
 2. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `backend/.env`.
 3. Configure `STRIPE_SUCCESS_URL` and `STRIPE_CANCEL_URL` to point back to your frontend.
-
-## Screenshots
-
-### Points & Payments
-
-![Points view 1](images/readme/point1.png)
-![Points view 2](images/readme/point2.png)
-![Points view 3](images/readme/point3.png)
-
-### PPT Flow
-
-![PPT flow 1](images/readme/ppt1.png)
-![PPT flow 2](images/readme/ppt2.png)
-![PPT flow 3](images/readme/ppt3.png)
