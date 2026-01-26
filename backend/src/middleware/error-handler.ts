@@ -7,5 +7,10 @@ export const errorHandler = (
   _next: NextFunction
 ) => {
   console.error(err);
+  const status = (err as Error & { status?: number }).status;
+  if (status) {
+    res.status(status).json({ message: err.message });
+    return;
+  }
   res.status(500).json({ message: 'Unexpected server error.' });
 };

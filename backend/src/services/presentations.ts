@@ -1,5 +1,7 @@
 import { randomUUID } from 'crypto';
 import { query } from '../models/db.js';
+import { deductForPresentation } from './points.js';
+import { POINTS_PER_PRESENTATION } from '../config/points.js';
 
 export interface PresentationRecord {
   id: string;
@@ -56,6 +58,31 @@ export const createPresentation = async (params: {
     source: params.source,
     createdAt: new Date().toISOString(),
   };
+};
+
+export const createGeneratedPresentation = async (params: {
+  userId: string;
+  title: string;
+  templateId: string;
+  contentHtml: string;
+  promptSummary: string;
+}) => {
+  const requestId = randomUUID();
+  await deductForPresentation({
+    userId: params.userId,
+    requestId,
+    promptSummary: params.promptSummary,
+    templateId: params.templateId,
+    cost: POINTS_PER_PRESENTATION,
+  });
+
+  return createPresentation({
+    userId: params.userId,
+    title: params.title,
+    templateId: params.templateId,
+    contentHtml: params.contentHtml,
+    source: 'generated',
+  });
 };
 
 export const getPresentation = async (userId: string, presentationId: string) => {

@@ -1,0 +1,143 @@
+openapi: 3.0.3
+info:
+  title: Points & Payments API
+  version: 1.0.0
+servers:
+  - url: /api
+paths:
+  /points/balance:
+    get:
+      summary: Get current points balance
+      responses:
+        '200':
+          description: Balance returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointsBalance'
+  /points/transactions:
+    get:
+      summary: List recent points transactions
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+          required: false
+      responses:
+        '200':
+          description: Transactions returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PointsTransaction'
+  /points/purchase:
+    post:
+      summary: Create a purchase session for points
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PointsPurchaseRequest'
+      responses:
+        '201':
+          description: Purchase session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointsPurchaseResponse'
+        '400':
+          description: Invalid package selection
+  /points/webhook:
+    post:
+      summary: Payment provider webhook
+      responses:
+        '200':
+          description: Webhook processed
+  /presentations:
+    post:
+      summary: Generate a presentation (consumes points)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresentationCreate'
+      responses:
+        '201':
+          description: Presentation created
+        '402':
+          description: Insufficient points
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Validation error
+components:
+  schemas:
+    PointsBalance:
+      type: object
+      properties:
+        userId:
+          type: string
+        balance:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+      required: [userId, balance, updatedAt]
+    PointsTransaction:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        delta:
+          type: integer
+        reason:
+          type: string
+        referenceType:
+          type: string
+        referenceId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, userId, delta, reason, createdAt]
+    PointsPurchaseRequest:
+      type: object
+      properties:
+        packageId:
+          type: string
+      required: [packageId]
+    PointsPurchaseResponse:
+      type: object
+      properties:
+        purchaseId:
+          type: string
+        checkoutUrl:
+          type: string
+      required: [purchaseId, checkoutUrl]
+    PresentationCreate:
+      type: object
+      properties:
+        title:
+          type: string
+        prompt:
+          type: string
+        templateId:
+          type: string
+      required: [prompt]
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]

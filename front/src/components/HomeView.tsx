@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { CanvasInitData, UserProfile } from '../../../shared/types';
-import { apiFetch, getApiBaseUrl } from '../services/api';
+import { apiFetch, fetchPointsBalance, getApiBaseUrl } from '../services/api';
 import { 
   Menu, 
   Mic, 
@@ -41,6 +41,7 @@ interface HomeViewProps {
   toggleSidebar: () => void;
   isSidebarOpen: boolean;
   onNavigate: (data?: CanvasInitData) => void;
+  onNavigatePoints: () => void;
   onLogout: () => void;
   user: UserProfile;
 }
@@ -61,7 +62,14 @@ const pptTemplates = [
     { id: 'red_grey_project', name: '红灰商务', color: 'bg-[#fce8e6]', bar: 'bg-[#d93025]' },
 ];
 
-export const HomeView: React.FC<HomeViewProps> = ({ toggleSidebar, isSidebarOpen, onNavigate, onLogout, user }) => {
+export const HomeView: React.FC<HomeViewProps> = ({
+  toggleSidebar,
+  isSidebarOpen,
+  onNavigate,
+  onNavigatePoints,
+  onLogout,
+  user,
+}) => {
   const [inputText, setInputText] = useState('');
   const [showTools, setShowTools] = useState(false); // Default closed
   const [showPlusMenu, setShowPlusMenu] = useState(false);
@@ -74,6 +82,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ toggleSidebar, isSidebarOpen
   const [messages, setMessages] = useState<Message[]>([]);
   const [hasStarted, setHasStarted] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
+  const [pointsBalance, setPointsBalance] = useState<number | null>(null);
+  const [pointsError, setPointsError] = useState<string | null>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -85,6 +95,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ toggleSidebar, isSidebarOpen
           scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
       }
   }, [messages, isThinking]);
+
+  useEffect(() => {
+    const loadBalance = async () => {
+      try {
+        const data = await fetchPointsBalance();
+        setPointsBalance(data.balance);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    loadBalance();
+  }, []);
 
   // Click outside to close user menu
   useEffect(() => {
@@ -138,6 +160,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ toggleSidebar, isSidebarOpen
 
   const handleSend = async () => {
     if (!inputText.trim()) return;
+    setPointsError(null);
 
     if (selectedTool === 'canvas') {
         onNavigate({ type: 'default' });
@@ -161,8 +184,16 @@ export const HomeView: React.FC<HomeViewProps> = ({ toggleSidebar, isSidebarOpen
                 htmlContent: data.contentHtml,
                 templateId: data.templateId
             });
+            const balance = await fetchPointsBalance();
+            setPointsBalance(balance.balance);
         } catch (error) {
-            console.error(error);
+            const status = (error as Error & { status?: number }).status;
+            if (status === 402) {
+              setPointsError('点数不足，请先购买点数。');
+            } else {
+              console.error(error);
+              setPointsError('生成失败，请稍后再试。');
+            }
         } finally {
             setIsThinking(false);
             setInputText('');
@@ -229,6 +260,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ toggleSidebar, isSidebarOpen
     <div className="h-full w-full flex flex-col relative bg-white">
         {/* Top Right Header - Avatar & Upgrade (Fixed) */}
         <div className="absolute top-5 right-6 flex items-center space-x-3 z-20">
+             <div className="rounded-full bg-white/90 px-4 py-2 text-[12px] font-medium text-[#1f1f1f] shadow-sm border border-[#e0e3e7]">
+                点数 {pointsBalance ?? '—'}
+             </div>
              <button className="bg-[#d3e3fd] hover:bg-[#c2d7fc] text-[#041e49] text-[13px] font-medium px-4 py-2 rounded-lg flex items-center transition-colors">
                 <Sparkles className="w-3.5 h-3.5 mr-2 fill-current" />
                 升级
@@ -267,6 +301,16 @@ export const HomeView: React.FC<HomeViewProps> = ({ toggleSidebar, isSidebarOpen
                             >
                                 <LogOut className="w-5 h-5 mr-4 text-[#444746] group-hover:text-[#1f1f1f]" />
                                 <span className="flex-1 text-[14px] text-[#1f1f1f]">Sign out</span>
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setShowUserMenu(false);
+                                    onNavigatePoints();
+                                }}
+                                className="w-full flex items-center px-4 py-3 hover:bg-[#f0f4f9] rounded-[24px] text-left transition-colors group"
+                            >
+                                <User className="w-5 h-5 mr-4 text-[#444746] group-hover:text-[#1f1f1f]" />
+                                <span className="flex-1 text-[14px] text-[#1f1f1f]">点数与购买</span>
                             </button>
                             <div className="flex justify-center space-x-2 py-3">
                                 <a href="#" className="text-[11px] text-[#444746] hover:bg-[#f0f4f9] px-2 py-1 rounded">Privacy Policy</a>
@@ -631,6 +675,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ toggleSidebar, isSidebarOpen
                         </div>
                     </div>
                 </div>
+                {pointsError && (
+                  <div className="mt-3 rounded-full bg-[#fce8e6] px-4 py-2 text-center text-xs text-[#d93025]">
+                    {pointsError}
+                  </div>
+                )}
                 <div className="text-center mt-2">
                      <p className="text-[11px] text-[#444746]">Gemini 的回答未必准确无误，请注意核查</p>
                 </div>

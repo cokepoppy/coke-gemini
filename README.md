@@ -20,7 +20,8 @@ View your app in AI Studio: https://ai.studio/apps/drive/19MJS8gcdH9lTCnVb-apNqq
 3. Set environment variables:
    - Frontend: `front/.env.local` with `VITE_API_BASE_URL` (defaults to `http://localhost:3001`)
    - Backend: `backend/.env` with `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-     `GOOGLE_REDIRECT_URL`, `SESSION_SECRET`, `DATABASE_URL`, `GEMINI_API_KEY`
+     `GOOGLE_REDIRECT_URL`, `SESSION_SECRET`, `DATABASE_URL`, `GEMINI_API_KEY`,
+     `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_SUCCESS_URL`, `STRIPE_CANCEL_URL`
 4. Start the frontend:
    `npm run dev --prefix front`
 5. Start the backend:
@@ -52,3 +53,9 @@ npm run dev:stop
 
 1. Go to Google AI Studio and create an API key.
 2. Set `GEMINI_API_KEY` in `backend/.env`.
+
+## Stripe Setup
+
+1. Create a Stripe account and obtain test keys.
+2. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `backend/.env`.
+3. Configure `STRIPE_SUCCESS_URL` and `STRIPE_CANCEL_URL` to point back to your frontend.
