@@ -59,3 +59,17 @@ npm run dev:stop
 1. Create a Stripe account and obtain test keys.
 2. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `backend/.env`.
 3. Configure `STRIPE_SUCCESS_URL` and `STRIPE_CANCEL_URL` to point back to your frontend.
+
+## Screenshots
+
+### Points & Payments
+
+![Points view 1](images/readme/point1.png)
+![Points view 2](images/readme/point2.png)
+![Points view 3](images/readme/point3.png)
+
+### PPT Flow
+
+![PPT flow 1](images/readme/ppt1.png)
+![PPT flow 2](images/readme/ppt2.png)
+![PPT flow 3](images/readme/ppt3.png)
